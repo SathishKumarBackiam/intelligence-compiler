@@ -1,7 +1,12 @@
 # intelligence-compiler
-Compile repeated agent workflows into reusable local routines and measure when changing assumptions require a return to model reasoning.
 
-**One successful example fits eight different programs.** When an agent turns `iris/iris` into the tenant name `iris`, did it select the first field or the second? Did it normalize case or strip whitespace? A cached example cannot tell you.
+**When can an agent turn a repeated task into a local routine?**
+
+One successful example fits eight different programs. Given `iris/iris` and the expected tenant name `iris`, a program could have selected either field. Try `east/elm` and the choice matters.
+
+Across **48 synthetic cases**, selecting the first routine that fit the examples and passed input and version checks produced 7 errors in 20 local answers. Requiring all fitting routines to agree on the current input produced **12 correct local answers** and deferred the other 36 cases to a planner.
+
+[Compare the error and deferral counts](#results) · [Inspect the cases](results.json)
 
 This project isolates a small operation from a larger agent workflow. It synthesizes routines from input/output traces, executes them locally and returns a reason for deferring uncertain requests to a planner.
 
@@ -25,7 +30,7 @@ print(r.suggest("ash/ash", "v2"))  # (None, 'contract changed')
 
 The second trace, `" NOVA /east" → "nova"`, identifies one routine within the chosen language. For the original contract it selects the first field, removes surrounding whitespace and lowercases it. Changing the declared contract invalidates the routine even if the new input happens to look familiar.
 
-## What was measured
+## Results
 
 Two training sets × two contract versions × twelve held-out inputs = 48 cases. Each case gets the same hand-written reference answer. A null local output means the planner would be asked to handle it. Actual cost, tokens, model accuracy and latency are unmeasured.
 
@@ -37,7 +42,7 @@ Two training sets × two contract versions × twelve held-out inputs = 48 cases.
 | Require a unique routine plus checks | 10 | 38 | 0 |
 | Require all fitting routines to agree on the input plus checks | 12 | 36 | 0 |
 
-**The tradeoff:** agreement on one input permitted two more local answers than requiring a single surviving program. Both strategies avoided errors in this fixture. The first-fit baselines depend on enumeration order. Their error counts are not universal properties of synthesis.
+Agreement on one input permitted two more local answers than requiring a single surviving program. Both strategies avoided errors in this fixture. The first-fit baselines depend on enumeration order. Their error counts are not universal properties of synthesis.
 
 ## Inspect and extend
 
